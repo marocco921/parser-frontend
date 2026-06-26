@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mega Parser</title>
+    <style>
+        /* Стили для красоты */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #0a0a1a; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { max-width: 800px; width: 100%; padding: 20px; }
+        h1 { font-size: 2.5rem; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .search-box { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        input { flex: 1; padding: 16px; border-radius: 12px; border: none; background: #1a1a2e; color: #fff; font-size: 16px; min-width: 200px; }
+        button { padding: 16px 30px; border-radius: 12px; border: none; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .examples { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; justify-content: center; }
+        .example { padding: 8px 16px; background: #1a1a2e; border-radius: 20px; cursor: pointer; border: 1px solid #2a2a4e; transition: 0.3s; }
+        .example:hover { border-color: #667eea; background: #2a2a4e; }
+        #results { background: #1a1a2e; padding: 20px; border-radius: 12px; margin-top: 20px; white-space: pre-wrap; font-size: 14px; max-height: 500px; overflow: auto; border: 1px solid #2a2a4e; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 15px 0; }
+        .stat { background: #1a1a2e; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #2a2a4e; }
+        .stat .num { font-size: 28px; font-weight: bold; color: #667eea; }
+        .stat .label { color: #888; font-size: 12px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Mega Parser</h1>
+        <p style="text-align: center; color: #888; margin: 10px 0 30px;">Введи компанию — получу контакты</p>
+        
+        <div class="examples">
+            <span class="example" onclick="setQuery('888starz')">888starz</span>
+            <span class="example" onclick="setQuery('Stake')">Stake</span>
+            <span class="example" onclick="setQuery('G Gate')">G Gate</span>
+            <span class="example" onclick="setQuery('1xBet')">1xBet</span>
+            <span class="example" onclick="setQuery('Bet365')">Bet365</span>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="query" placeholder="Название компании..." value="888starz">
+            <button onclick="parse()">🔍 Найти</button>
+        </div>
+        
+        <div id="stats" class="stats"></div>
+        <pre id="results">Введите название компании и нажмите "Найти"</pre>
+    </div>
+    
+    <script>
+        // Подставь СВОЙ URL бэкенда
+        const API_URL = 'https://parser-backend.onrender.com/api/parse';
+        
+        function setQuery(name) {
+            document.getElementById('query').value = name;
+            parse();
+        }
+        
+        async function parse() {
+            const query = document.getElementById('query').value;
+            if (!query) return alert('Введите название');
+            
+            const results = document.getElementById('results');
+            const stats = document.getElementById('stats');
+            
+            results.textContent = '⏳ Ищем контакты...';
+            stats.innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('query', query);
+            
+            try {
+                const res = await fetch(API_URL, { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                results.textContent = JSON.stringify(data, null, 2);
+                
+                stats.innerHTML = `
+                    <div class="stat"><div class="num">${data.emails?.length || 0}</div><div class="label">📧 Email</div></div>
+                    <div class="stat"><div class="num">${data.phones?.length || 0}</div><div class="label">📱 Телефоны</div></div>
+                    <div class="stat"><div class="num">${Object.keys(data.social || {}).length}</div><div class="label">💼 Соцсети</div></div>
+                    <div class="stat"><div class="num">${data.website ? '✅' : '❌'}</div><div class="label">🌐 Сайт</div></div>
+                `;
+            } catch (e) {
+                results.textContent = '❌ Ошибка: ' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>
